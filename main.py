@@ -2,8 +2,10 @@ import asyncio
 import hashlib
 import hmac
 import logging
+import os
 import random
 import uuid
+from configparser import ConfigParser
 from optparse import OptionParser
 
 import aiohttp
@@ -20,6 +22,31 @@ logging.basicConfig(
 )
 
 MS_HOST = "https://game.maj-soul.com"
+CONFIG_PATH = "config.ini"
+CONFIG_SECTION = "majsoul"
+
+
+def load_account_from_ini(path=CONFIG_PATH):
+    """
+    从 INI 文件读取 [majsoul] 下的 username、password。
+    """
+    if not os.path.isfile(path):
+        return None, None
+
+    cfg = ConfigParser()
+    cfg.read(path, encoding="utf-8")
+    if not cfg.has_section(CONFIG_SECTION):
+        return None, None
+
+    username = cfg.get(CONFIG_SECTION, "username", fallback=None)
+    password = cfg.get(CONFIG_SECTION, "password", fallback=None)
+
+    if username:
+        username = username.strip()
+    if password:
+        password = password.strip()
+
+    return username, password
 
 
 async def main():
@@ -35,7 +62,17 @@ async def main():
     password = opts.password
 
     if not username or not password:
-        parser.error("账号/邮箱或密码不能为空")
+        cfg_user, cfg_pass = load_account_from_ini()
+        username = username or cfg_user
+        password = password or cfg_pass
+    
+    if not username or not password:
+        logging.error(
+            "请提供账号与密码：\n"
+            "1. 使用 -u / -p\n"
+            "2. 在 config.ini 中配置 username 与 password"
+        )
+        return
 
     lobby, channel, version_to_force = await connect_to_ms()
     success = await login(lobby, username, password, version_to_force)
