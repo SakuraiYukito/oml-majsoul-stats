@@ -61,3 +61,44 @@ async def enter_contest(lobby, unique_id, lang="zh-cn"):
         logging.info("已进入赛事: unique_id=%s", unique_id)
 
     return res
+
+
+async def fetch_contest_game_records(lobby, unique_id, season_id=0):
+    """
+    分页拉取该赛事下的所有牌谱列表。
+
+    :param lobby: ms.rpc.Lobby 实例（已连接，且已通过 enter_contest 进入该赛事）
+    :param unique_id: 赛事唯一标识符
+    :param season_id: 赛季 ID，默认 0 表示不按赛季筛选
+    :return: 成功时为 list of RecordGame；失败时打 error 日志并返回 None。
+    """
+    req = pb.ReqFetchCustomizedContestGameRecords()
+    req.unique_id = unique_id
+    req.season_id = season_id
+
+    record_list = []
+    last_index = 0
+    count = 0
+
+    while True:
+        count += 1
+        logging.info("第 %s 次拉取赛事牌谱", count)
+        req.last_index = last_index
+        logging.info("正在拉取赛事牌谱: last_index=%s", last_index)
+
+        res = await lobby.fetch_customized_contest_game_records(req)
+
+        if res.HasField("error"):
+            logging.error("拉取赛事牌谱失败: %s", res.error)
+            return None
+
+        record_list.extend(res.record_list)
+        next_index = res.next_index
+        logging.info("下一页索引: next_index=%s", next_index)
+
+        if next_index == 0 or not res.record_list:
+            break
+        last_index = next_index
+
+    logging.info("已拉取赛事牌谱数量: %s", len(record_list))
+    return record_list

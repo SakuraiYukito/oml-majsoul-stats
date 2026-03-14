@@ -5,7 +5,7 @@ from configparser import ConfigParser
 from optparse import OptionParser
 
 from connection import connect_to_ms, login
-from contest_records import get_contest_info_by_id, enter_contest
+from contest_records import get_contest_info_by_id, enter_contest, fetch_contest_game_records
 
 logging.basicConfig(
     level=logging.INFO,
@@ -123,6 +123,12 @@ async def main():
     # 进入赛事
     res = await enter_contest(lobby, unique_id)
     if res.HasField("error"):
+        await disconnect(channel)
+        return
+
+    # 分页拉取赛事牌谱列表
+    records = await fetch_contest_game_records(lobby, unique_id)
+    if records is None:
         await disconnect(channel)
         return
 
