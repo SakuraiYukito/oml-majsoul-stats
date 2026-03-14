@@ -59,6 +59,13 @@ def load_contest_id_from_ini(path=CONFIG_PATH):
     except ValueError:
         return None
 
+async def disconnect(channel):
+    """
+    关闭连接
+    """
+    logging.info("关闭连接中...")
+    await channel.close()
+
 
 async def main():
     """
@@ -94,7 +101,7 @@ async def main():
     success = await login(lobby, username, password, version_to_force)
 
     if not success:
-        await channel.close()
+        await disconnect(channel)
         return
 
     # 从命令行或 config.ini 中加载赛事 ID
@@ -102,18 +109,17 @@ async def main():
         contest_id = load_contest_id_from_ini()
     if contest_id is None:
         logging.error("请提供赛事 ID：使用 -c/--contest-id 或在 config.ini 的 [majsoul] 下配置 contest_id")
-        await channel.close()
+        await disconnect(channel)
         return
     
     # 获取赛事唯一标识符
     res = await get_contest_info_by_id(lobby, contest_id)
     if res.HasField("error"):
-        await channel.close()
+        await disconnect(channel)
         return
 
     # 关闭连接
-    logging.info("关闭连接中...")
-    await channel.close()
+    await disconnect(channel)
 
 
 if __name__ == "__main__":
