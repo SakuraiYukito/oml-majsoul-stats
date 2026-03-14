@@ -5,7 +5,7 @@ from configparser import ConfigParser
 from optparse import OptionParser
 
 from connection import connect_to_ms, login
-from contest_records import get_contest_info_by_id
+from contest_records import get_contest_info_by_id, enter_contest
 
 logging.basicConfig(
     level=logging.INFO,
@@ -58,6 +58,7 @@ def load_contest_id_from_ini(path=CONFIG_PATH):
         return int(raw.strip())
     except ValueError:
         return None
+
 
 async def disconnect(channel):
     """
@@ -114,6 +115,13 @@ async def main():
     
     # 获取赛事唯一标识符
     res = await get_contest_info_by_id(lobby, contest_id)
+    if res.HasField("error"):
+        await disconnect(channel)
+        return
+    unique_id = res.contest_info.unique_id
+
+    # 进入赛事
+    res = await enter_contest(lobby, unique_id)
     if res.HasField("error"):
         await disconnect(channel)
         return
