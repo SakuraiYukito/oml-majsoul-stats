@@ -96,7 +96,7 @@ async def parse_game_to_player_stats(game_details):
             # 门清默听和牌
             if hule_data.ming == []:
                 if not hule_data.liqi:
-                    player_stats_list[hule_data.seat].mochi_hu_count += 1
+                    player_stats_list[hule_data.seat].dama_hu_count += 1
             
             # 增加鸣牌次数
             for seat in range(4):
