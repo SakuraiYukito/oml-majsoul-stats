@@ -24,3 +24,13 @@ class PlayerStats:
 
         self.fangchong_count = 0        # 放铳次数
         self.total_points_lost = 0      # 总铳点
+
+
+class PlayerInfo:
+    """
+    单个玩家的信息。
+    """
+    def __init__(self):
+        self.account_id = 0             # 账号ID
+        self.nickname = ""              # 昵称
+        self.seat = 0                   # 座位

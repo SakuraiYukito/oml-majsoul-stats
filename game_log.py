@@ -2,7 +2,7 @@ import logging
 
 import ms.protocol_pb2 as pb
 
-from stats import PlayerStats
+from stats import PlayerStats, PlayerInfo
 
 async def fetch_and_parse_game_details(lobby, game_uuid, version_to_force):
     """
@@ -24,13 +24,18 @@ async def fetch_and_parse_game_details(lobby, game_uuid, version_to_force):
         logging.error("拉取牌谱失败: game_uuid=%s", game_uuid)
         return None
 
+    player_info_list = [PlayerInfo() for _ in range(4)]
+    for account in res.head.accounts:
+        player_info_list[account.seat].account_id = account.account_id
+        player_info_list[account.seat].nickname = account.nickname
+
     record_wrapper = pb.Wrapper()
     record_wrapper.ParseFromString(res.data)
 
     game_details = pb.GameDetailRecords()
     game_details.ParseFromString(record_wrapper.data)
 
-    return game_details
+    return game_details, player_info_list
 
 
 async def parse_game_to_player_stats(game_details):
