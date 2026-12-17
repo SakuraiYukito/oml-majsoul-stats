@@ -98,8 +98,8 @@ async def main():
         return
 
     # 连接雀魂国服并登录
-    lobby, channel, version_to_force = await connect_to_ms()
-    success = await login(lobby, username, password, version_to_force)
+    lobby, channel, version, platform = await connect_to_ms()
+    success = await login(lobby, username, password, version, platform)
 
     if not success:
         await disconnect(channel)
